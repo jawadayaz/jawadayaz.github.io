@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>OAuth Callback Hub — v01.00</title>
+  <title>OAuth Callback Hub — v01.01</title>
   <style>
     :root {
       --bg-canvas: #0b1120;
@@ -326,7 +326,7 @@
       <header class="card-header">
         <div class="title-group">
           <h1 class="card-title">OAuth Callback Hub</h1>
-          <span class="version-pill">v01.00</span>
+          <span class="version-pill">v01.01</span>
         </div>
         <span id="status-badge" class="badge badge-info">● Ready</span>
       </header>
@@ -535,12 +535,12 @@
           btnReturnApp.href = returnUrl;
           btnReturnApp.textContent = "✓ Return to " + targetApp.label;
           autoReturnText.textContent =
-            "Recognized registered app (" + targetApp.label + "). Returning automatically in 2 seconds…";
+            "Recognized registered app (" + targetApp.label + "). Returning automatically now…";
           autoReturnBox.classList.remove("is-hidden");
 
           let timerId = window.setTimeout(() => {
             window.location.replace(returnUrl);
-          }, 2000);
+          }, 600);
 
           btnCancelRedirect.addEventListener("click", () => {
             if (timerId !== null) {
