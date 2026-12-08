@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>OAuth Callback Hub — v01.00</title>
+  <style>
+    :root {
+      --bg-canvas: #0b1120;
+      --bg-surface: #131c31;
+      --bg-elevated: #0f172a;
+      --border-subtle: #263554;
+      --border-strong: #3b5280;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-yellow: #f5c842;
+      --accent-blue: #38bdf8;
+      --accent-green: #4ade80;
+      --accent-red: #f87171;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page-shell {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .hub-card {
+      width: 100%;
+      max-width: 620px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+    }
+
+    .title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0b1120;
+      background: var(--accent-yellow);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: 1.5px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: #0d2b1d;
+      border-color: var(--accent-green);
+      color: #bbf7d0;
+    }
+
+    .badge-info {
+      background: #0c233a;
+      border-color: var(--accent-blue);
+      color: #bae6fd;
+    }
+
+    .badge-warn {
+      background: #2f2509;
+      border-color: var(--accent-yellow);
+      color: #fef08a;
+    }
+
+    .badge-err {
+      background: #351218;
+      border-color: var(--accent-red);
+      color: #fecaca;
+    }
+
+    .lead-text {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .lead-text strong {
+      color: var(--text-primary);
+    }
+
+    .value-panel {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .value-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #090f1d;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+      user-select: all;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-item {
+      background: #090f1d;
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .meta-val {
+      margin-top: 3px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      min-height: 42px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--accent-yellow);
+      color: #0b1120;
+      border-color: var(--accent-yellow);
+    }
+
+    .btn-primary:hover {
+      background: #facc15;
+    }
+
+    .btn-secondary {
+      background: #1a2744;
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: #233459;
+    }
+
+    .btn-return {
+      background: #0d2b1d;
+      color: #bbf7d0;
+      border-color: var(--accent-green);
+    }
+
+    .btn-return:hover {
+      background: #143d2a;
+    }
+
+    .feedback-bar {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1.5px solid var(--accent-green);
+      background: #0d2b1d;
+      color: #bbf7d0;
+    }
+
+    .feedback-warn {
+      border-color: var(--accent-yellow);
+      background: #2f2509;
+      color: #fef08a;
+    }
+
+    .feedback-err {
+      border-color: var(--accent-red);
+      background: #351218;
+      color: #fecaca;
+    }
+
+    .steps-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .steps-list strong {
+      color: var(--text-primary);
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 560px) {
+      .hub-card {
+        padding: 18px 16px;
+      }
+
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .actions {
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hub-card" aria-label="OAuth Callback Hub">
+      <header class="card-header">
+        <div class="title-group">
+          <h1 class="card-title">OAuth Callback Hub</h1>
+          <span class="version-pill">v01.00</span>
+        </div>
+        <span id="status-badge" class="badge badge-info">● Ready</span>
+      </header>
+
+      <p id="lead-message" class="lead-text">
+        Centralized static OAuth redirect endpoint for Cloudflare, GitHub Pages, Vercel, Railway, and CLI applications.
+      </p>
+
+      <!-- Auto-Return Banner (only shown for explicitly allowlisted app states) -->
+      <div id="auto-return-box" class="value-panel is-hidden">
+        <div class="field-label">Registered App Return</div>
+        <p id="auto-return-text" class="lead-text"></p>
+        <div class="actions">
+          <a id="btn-return-app" href="#" class="btn btn-return">✓ Return to App Now</a>
+          <button type="button" id="btn-cancel-redirect" class="btn btn-secondary">Stay Here to Copy Manually</button>
+        </div>
+      </div>
+
+      <!-- Captured OAuth Code / Verifier Panel -->
+      <div id="code-panel" class="value-panel is-hidden">
+        <div class="field-label" id="code-label">Authorization Code</div>
+        <div id="code-display" class="value-box" tabindex="0"></div>
+
+        <div class="actions">
+          <button type="button" id="btn-copy-url" class="btn btn-primary">✓ Copy Full Redirect URL</button>
+          <button type="button" id="btn-copy-code" class="btn btn-secondary">Copy Code Only</button>
+        </div>
+
+        <div id="copy-feedback" class="feedback-bar is-hidden" role="status" aria-live="polite"></div>
+
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="field-label">Flow Type</div>
+            <div id="meta-flow" class="meta-val">OAuth 2.0</div>
+          </div>
+          <div class="meta-item">
+            <div class="field-label">State Token</div>
+            <div id="meta-state" class="meta-val">None</div>
+          </div>
+        </div>
+
+        <div id="scope-wrap" class="meta-item is-hidden">
+          <div class="field-label">Granted Scopes</div>
+          <div id="meta-scope" class="meta-val"></div>
+        </div>
+
+        <ol class="steps-list">
+          <li>Tap <strong>Copy Full Redirect URL</strong> (or <strong>Copy Code Only</strong> if your CLI asks for the bare code).</li>
+          <li>Switch back to your app tab or terminal and paste into <strong>Step 2</strong> to complete sign-in.</li>
+          <li>You can safely close this tab after pasting.</li>
+        </ol>
+      </div>
+
+      <!-- Error Panel -->
+      <div id="error-panel" class="feedback-bar feedback-err is-hidden" role="alert"></div>
+
+      <!-- Idle Info Panel (when opened directly without OAuth params) -->
+      <div id="idle-panel" class="value-panel is-hidden">
+        <div class="field-label">Status</div>
+        <p class="lead-text">
+          <strong>● Endpoint active.</strong> No authorization parameters are present in this URL. Start sign-in from one of your applications and Google (or another OAuth provider) will redirect back here automatically.
+        </p>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <div class="field-label">Redirect URI</div>
+            <div class="meta-val">https://jawadayaz.github.io</div>
+          </div>
+          <div class="meta-item">
+            <div class="field-label">Security Mode</div>
+            <div class="meta-val">100% Client-Side · Zero Telemetry</div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="card-footer">
+        <span>Zero backend · Zero cookies · Static GitHub Pages</span>
+        <span>jawadayaz.github.io</span>
+      </footer>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // Strict allowlist for optional seamless return forwarding.
+      // Never trusts arbitrary URLs from query parameters (prevents open redirects).
+      const ALLOWED_APPS = Object.freeze({
+        "etrade-rebalancer": {
+          label: "E*TRADE Rebalance Bridge",
+          url: "https://jawadayaz.github.io/etrade-rebalancer/",
+        },
+      });
+
+      const originalHref = window.location.href;
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashStr = window.location.hash ? window.location.hash.replace(/^#/, "") : "";
+      const hashParams = new URLSearchParams(hashStr.includes("=") ? hashStr : "");
+
+      const getParam = (name) => searchParams.get(name) || hashParams.get(name) || "";
+
+      const oauthCode = getParam("code").trim();
+      const oauthVerifier = getParam("oauth_verifier").trim();
+      const oauthToken = getParam("oauth_token").trim();
+      const oauthState = getParam("state").trim();
+      const oauthScope = getParam("scope").trim();
+      const oauthError = getParam("error").trim();
+      const oauthErrorDesc = getParam("error_description").trim();
+
+      const statusBadge = document.getElementById("status-badge");
+      const leadMessage = document.getElementById("lead-message");
+      const codePanel = document.getElementById("code-panel");
+      const codeLabel = document.getElementById("code-label");
+      const codeDisplay = document.getElementById("code-display");
+      const metaFlow = document.getElementById("meta-flow");
+      const metaState = document.getElementById("meta-state");
+      const scopeWrap = document.getElementById("scope-wrap");
+      const metaScope = document.getElementById("meta-scope");
+      const errorPanel = document.getElementById("error-panel");
+      const idlePanel = document.getElementById("idle-panel");
+      const copyFeedback = document.getElementById("copy-feedback");
+      const btnCopyUrl = document.getElementById("btn-copy-url");
+      const btnCopyCode = document.getElementById("btn-copy-code");
+      const autoReturnBox = document.getElementById("auto-return-box");
+      const autoReturnText = document.getElementById("auto-return-text");
+      const btnReturnApp = document.getElementById("btn-return-app");
+      const btnCancelRedirect = document.getElementById("btn-cancel-redirect");
+
+      function showFeedback(text, kind) {
+        copyFeedback.textContent = text;
+        copyFeedback.className = "feedback-bar" + (kind === "warn" ? " feedback-warn" : "");
+        copyFeedback.classList.remove("is-hidden");
+      }
+
+      async function copyText(text, label) {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          showFeedback("✓ " + label + " copied to clipboard. Switch back to your app and paste.", "ok");
+        } catch {
+          showFeedback("⚠ Browser blocked clipboard access — tap the box above to select and copy manually.", "warn");
+        }
+      }
+
+      function parseAllowedAppFromState(stateValue) {
+        // Convention: state = "app:<slug>:<nonce>"
+        if (!stateValue || !stateValue.startsWith("app:")) return null;
+        const parts = stateValue.split(":");
+        if (parts.length < 2) return null;
+        const slug = parts[1].trim().toLowerCase();
+        return ALLOWED_APPS[slug] || null;
+      }
+
+      if (oauthError) {
+        statusBadge.textContent = "✕ Authorization Error";
+        statusBadge.className = "badge badge-err";
+        leadMessage.textContent = "The identity provider returned an authorization error.";
+        errorPanel.textContent = "✕ Error: " + oauthError + (oauthErrorDesc ? " — " + oauthErrorDesc : "");
+        errorPanel.classList.remove("is-hidden");
+        return;
+      }
+
+      const activeSecretValue = oauthCode || oauthVerifier;
+      if (activeSecretValue) {
+        const isOAuth1 = Boolean(!oauthCode && oauthVerifier);
+        statusBadge.textContent = "✓ Authorization Complete";
+        statusBadge.className = "badge badge-ok";
+        leadMessage.textContent =
+          "Sign-in succeeded. Copy the redirect URL or authorization code below and paste it into your app.";
+
+        codeLabel.textContent = isOAuth1 ? "OAuth 1.0a Verifier Code" : "OAuth 2.0 Authorization Code";
+        codeDisplay.textContent = activeSecretValue;
+        metaFlow.textContent = isOAuth1 ? "OAuth 1.0a" : "OAuth 2.0";
+        metaState.textContent = oauthState || (oauthToken ? "token:" + oauthToken.slice(0, 10) + "…" : "None");
+
+        if (oauthScope) {
+          metaScope.textContent = oauthScope;
+          scopeWrap.classList.remove("is-hidden");
+        }
+
+        codePanel.classList.remove("is-hidden");
+
+        btnCopyUrl.addEventListener("click", () => copyText(originalHref, "Full Redirect URL"));
+        btnCopyCode.addEventListener("click", () => copyText(activeSecretValue, "Authorization Code"));
+
+        // Optional allowlisted return forwarding when state follows "app:<slug>:<nonce>"
+        const targetApp = parseAllowedAppFromState(oauthState);
+        if (targetApp) {
+          const frag = new URLSearchParams();
+          if (oauthCode) frag.set("oauth_code", oauthCode);
+          if (oauthVerifier) frag.set("oauth_verifier", oauthVerifier);
+          if (oauthState) frag.set("oauth_state", oauthState);
+          const returnUrl = targetApp.url + "#" + frag.toString();
+
+          btnReturnApp.href = returnUrl;
+          btnReturnApp.textContent = "✓ Return to " + targetApp.label;
+          autoReturnText.textContent =
+            "Recognized registered app (" + targetApp.label + "). Returning automatically in 2 seconds…";
+          autoReturnBox.classList.remove("is-hidden");
+
+          let timerId = window.setTimeout(() => {
+            window.location.replace(returnUrl);
+          }, 2000);
+
+          btnCancelRedirect.addEventListener("click", () => {
+            if (timerId !== null) {
+              window.clearTimeout(timerId);
+              timerId = null;
+            }
+            autoReturnText.textContent =
+              "Auto-return paused. You can copy the URL/code below or click the return button anytime.";
+          });
+        }
+        return;
+      }
+
+      // Idle state (no query params)
+      statusBadge.textContent = "● Ready";
+      statusBadge.className = "badge badge-info";
+      idlePanel.classList.remove("is-hidden");
+    })();
+  </script>
+</body>
+</html>
