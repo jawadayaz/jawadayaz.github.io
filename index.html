@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="no-referrer">
-  <title>OAuth Callback Hub — v01.01</title>
+  <title>OAuth Callback Hub — v01.02</title>
   <style>
     :root {
       --bg-canvas: #0b1120;
@@ -326,7 +326,7 @@
       <header class="card-header">
         <div class="title-group">
           <h1 class="card-title">OAuth Callback Hub</h1>
-          <span class="version-pill">v01.01</span>
+          <span class="version-pill">v01.02</span>
         </div>
         <span id="status-badge" class="badge badge-info">● Ready</span>
       </header>
@@ -416,8 +416,12 @@
       // Never trusts arbitrary URLs from query parameters (prevents open redirects).
       const ALLOWED_APPS = Object.freeze({
         "etrade-rebalancer": {
-          label: "E*TRADE Rebalance Bridge",
-          url: "https://jawadayaz.github.io/etrade-rebalancer/",
+          label: "Basket Trader",
+          url: "https://jawadayaz.github.io/basket-trader/",
+        },
+        "basket-trader": {
+          label: "Basket Trader",
+          url: "https://jawadayaz.github.io/basket-trader/",
         },
       });
 
